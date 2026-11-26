@@ -1,5 +1,14 @@
 # @warps/playground
 
+## 1.0.97
+
+### Patch Changes
+
+- Updated dependencies [ca601b3]
+- Updated dependencies [8245141]
+  - @joai/warps@5.2.0
+  - @joai/warps-mcp@12.3.1
+
 ## 1.0.96
 
 ### Patch Changes

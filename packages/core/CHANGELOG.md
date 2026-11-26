@@ -1,5 +1,15 @@
 # @joai/warps
 
+## 5.2.0
+
+### Minor Changes
+
+- 8245141: Add `WarpInputValidator` to validate submitted collect inputs (required, type, pattern) with the same error codes as the PHP SDK.
+
+### Patch Changes
+
+- ca601b3: Treat the `number` input alias as a decimal number instead of `uint64`, and map JSON Schema `number`/`integer` to `decimal`/`uint64` when converting MCP tools. Fractional values such as coordinates and prices no longer fail with a BigInt conversion error.
+
 ## 5.1.0
 
 ### Minor Changes

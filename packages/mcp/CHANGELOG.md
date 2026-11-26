@@ -1,5 +1,14 @@
 # @joai/warps-mcp
 
+## 12.3.1
+
+### Patch Changes
+
+- ca601b3: Treat the `number` input alias as a decimal number instead of `uint64`, and map JSON Schema `number`/`integer` to `decimal`/`uint64` when converting MCP tools. Fractional values such as coordinates and prices no longer fail with a BigInt conversion error.
+- Updated dependencies [ca601b3]
+- Updated dependencies [8245141]
+  - @joai/warps@5.2.0
+
 ## 12.3.0
 
 ### Minor Changes
