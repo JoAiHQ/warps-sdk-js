@@ -58,8 +58,8 @@ export const convertWarpsToMcpCapabilities = async (warps: Warp[], config: WarpC
 const convertJsonSchemaTypeToWarpType = (type: string, format?: string): WarpActionInputType => {
   if (format === 'date-time' || format === 'date') return 'string'
   if (type === 'string') return 'string'
-  if (type === 'number') return 'uint256'
-  if (type === 'integer') return 'uint256'
+  if (type === 'number') return 'decimal'
+  if (type === 'integer') return 'uint64'
   if (type === 'boolean') return 'bool'
   if (type === 'array') return 'string'
   if (type === 'object') return 'string'

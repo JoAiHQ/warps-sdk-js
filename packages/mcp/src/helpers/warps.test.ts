@@ -110,7 +110,7 @@ describe('convertMcpToolToWarp', () => {
     expect(nameInput?.required).toBe(true)
 
     const ageInput = warp.actions[0].inputs?.find((i) => i.name === 'age')
-    expect(ageInput?.type).toBe('uint256')
+    expect(ageInput?.type).toBe('uint64')
     expect(ageInput?.required).toBe(true)
 
     const activeInput = warp.actions[0].inputs?.find((i) => i.name === 'active')
@@ -118,7 +118,7 @@ describe('convertMcpToolToWarp', () => {
     expect(activeInput?.required).toBe(false)
 
     const priceInput = warp.actions[0].inputs?.find((i) => i.name === 'price')
-    expect(priceInput?.type).toBe('uint256')
+    expect(priceInput?.type).toBe('decimal')
   })
 
   it('converts all JSON Schema types correctly', async () => {
@@ -143,8 +143,8 @@ describe('convertMcpToolToWarp', () => {
     const inputs = warp.actions[0].inputs || []
 
     expect(inputs.find((i) => i.name === 'str')?.type).toBe('string')
-    expect(inputs.find((i) => i.name === 'num')?.type).toBe('uint256')
-    expect(inputs.find((i) => i.name === 'int')?.type).toBe('uint256')
+    expect(inputs.find((i) => i.name === 'num')?.type).toBe('decimal')
+    expect(inputs.find((i) => i.name === 'int')?.type).toBe('uint64')
     expect(inputs.find((i) => i.name === 'bool')?.type).toBe('bool')
     expect(inputs.find((i) => i.name === 'arr')?.type).toBe('string')
     expect(inputs.find((i) => i.name === 'obj')?.type).toBe('string')

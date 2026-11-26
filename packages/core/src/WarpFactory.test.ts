@@ -385,7 +385,7 @@ describe('WarpFactory', () => {
       expect(factory.getStringTypedInputs(action, ['mitgliedschaft', '', ''])).toEqual(['string:mitgliedschaft', '', ''])
     })
 
-    it('accepts serializer aliases (number↔uint64, integer↔uint32, text↔string)', () => {
+    it('accepts serializer aliases (number↔decimal, integer↔uint32, text↔string)', () => {
       const factory = new WarpFactory(config, [createMockAdapter()])
       const action = collectAction([
         { name: 'Price', type: 'number', source: 'field' },
@@ -393,8 +393,8 @@ describe('WarpFactory', () => {
         { name: 'Note', type: 'text', source: 'field' },
       ])
       // Approval replay re-serializes via nativeToString, which emits canonical prefixes.
-      expect(factory.getStringTypedInputs(action, ['uint64:99', 'uint32:3', 'string:hello'])).toEqual([
-        'uint64:99',
+      expect(factory.getStringTypedInputs(action, ['decimal:99', 'uint32:3', 'string:hello'])).toEqual([
+        'decimal:99',
         'uint32:3',
         'string:hello',
       ])

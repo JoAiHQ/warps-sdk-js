@@ -94,7 +94,7 @@ describe('resolveInputTypeAlias', () => {
     expect(resolveInputTypeAlias('boolean')).toBe('bool')
     expect(resolveInputTypeAlias('integer')).toBe('uint32')
     expect(resolveInputTypeAlias('int')).toBe('uint32')
-    expect(resolveInputTypeAlias('number')).toBe('uint64')
+    expect(resolveInputTypeAlias('number')).toBe('decimal')
     expect(resolveInputTypeAlias('float')).toBe('decimal')
     expect(resolveInputTypeAlias('double')).toBe('decimal')
     expect(resolveInputTypeAlias('text')).toBe('string')

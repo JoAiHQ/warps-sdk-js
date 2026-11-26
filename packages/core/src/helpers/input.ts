@@ -6,13 +6,13 @@ const InputTypeAliases: Record<string, string> = {
   boolean: WarpInputTypes.Bool,
   integer: WarpInputTypes.Uint32,
   int: WarpInputTypes.Uint32,
-  number: WarpInputTypes.Uint64,
+  number: WarpInputTypes.Decimal,
   float: WarpInputTypes.Decimal,
   double: WarpInputTypes.Decimal,
   text: WarpInputTypes.String,
 }
 
-/** Resolves common alternative type names (e.g. `number` → `uint64`) to their canonical WarpInputTypes. */
+/** Resolves common alternative type names (e.g. `number` → `decimal`) to their canonical WarpInputTypes. */
 export const resolveInputTypeAlias = (type: string): string => InputTypeAliases[type] ?? type
 
 /**
