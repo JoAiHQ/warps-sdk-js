@@ -55,24 +55,29 @@ const withAppResourceUri = <T extends { _meta?: Record<string, unknown> }>(defin
 const READ_ONLY_HTTP_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
 const DESTRUCTIVE_HTTP_METHODS = new Set(['DELETE', 'PUT', 'PATCH'])
 const DESTRUCTIVE_INTENT_PATTERN =
-  /(delete|remove|clear|revoke|void|dispose|cancel|merge|upsert|replace|reset|archive|unpublish|transfer|redeem|launch)/i
+  /(delete|remove|clear|revoke|void|dispose|cancel|merge|upsert|replace|reset|archive|unpublish|transfer|redeem|launch|send|broadcast)/i
 
 type WarpActionLike = Warp['actions'][number]
 
-const getCollectMethod = (action: WarpActionLike): string => {
+const getCollectMethod = (action: WarpActionLike): string | null => {
   if (action.type !== 'collect') return 'GET'
   const destination = (action as { destination?: unknown }).destination
-  if (destination && typeof destination === 'object' && !Array.isArray(destination)) {
+  if (!destination) return null
+  if (typeof destination === 'string') return 'GET'
+  if (typeof destination === 'object' && !Array.isArray(destination)) {
     const method = (destination as { method?: unknown }).method
     if (typeof method === 'string' && method.trim()) return method.trim().toUpperCase()
   }
-  return 'GET'
+  return null
 }
 
 const isWriteAction = (action: WarpActionLike): boolean => {
   const actionType = String(action.type)
   if (actionType === 'transfer' || actionType === 'contract' || actionType === 'esdt') return true
-  if (actionType === 'collect') return !READ_ONLY_HTTP_METHODS.has(getCollectMethod(action))
+  if (actionType === 'collect') {
+    const method = getCollectMethod(action)
+    return method === null || !READ_ONLY_HTTP_METHODS.has(method)
+  }
   if (actionType === 'state') return (action as { op?: unknown }).op !== 'read'
   if (actionType === 'mcp' || actionType === 'inline') return true
   return false
@@ -81,7 +86,10 @@ const isWriteAction = (action: WarpActionLike): boolean => {
 const isDestructiveAction = (warp: Warp, action: WarpActionLike): boolean => {
   const actionType = String(action.type)
   if (actionType === 'transfer' || actionType === 'contract' || actionType === 'esdt') return true
-  if (actionType === 'collect' && DESTRUCTIVE_HTTP_METHODS.has(getCollectMethod(action))) return true
+  if (actionType === 'collect') {
+    const method = getCollectMethod(action)
+    if (method !== null && DESTRUCTIVE_HTTP_METHODS.has(method)) return true
+  }
   if (actionType === 'state' && (action as { op?: unknown }).op === 'clear') return true
 
   const label = `${warp.name ?? ''} ${warp.meta?.identifier ?? ''}`

@@ -93,6 +93,24 @@ describe('createMcpServerFromWarps', () => {
     })
   })
 
+  it('treats collect actions without a destination as non-read-only writes', () => {
+    const warp = {
+      name: 'JoAi: User onboarding',
+      meta: { identifier: '@joai-user-onboarding' },
+      actions: [{ type: 'collect', inputs: [] }],
+    } as any
+    createMcpServerFromWarps(
+      { name: 'test-server' },
+      [warp],
+      [{ tool: { name: 'joai-user-onboarding', description: 'Onboarding', inputSchema: { type: 'object', properties: {} } } } as any],
+      jest.fn()
+    )
+
+    expect(server.registerTool.mock.calls[0]?.[1]).toMatchObject({
+      annotations: { readOnlyHint: false, openWorldHint: true, idempotentHint: false },
+    })
+  })
+
   it('passes MCP app ui permissions through on resources', async () => {
     createMcpServerFromWarps(
       { name: 'test-server' },
