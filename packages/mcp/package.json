@@ -1,6 +1,6 @@
 {
   "name": "@joai/warps-mcp",
-  "version": "12.3.3",
+  "version": "12.3.4",
   "description": "MCP adapter for Warps SDK",
   "type": "module",
   "types": "./dist/index.d.ts",
@@ -40,7 +40,7 @@
   "dependencies": {
     "zod": "^4.3.6",
     "@joai/warps": "^5.2.0",
-    "@modelcontextprotocol/server": "^2.4.0",
-    "@modelcontextprotocol/client": "^2.4.0"
+    "@modelcontextprotocol/server": "^2.5.0",
+    "@modelcontextprotocol/client": "^2.5.0"
   }
 }

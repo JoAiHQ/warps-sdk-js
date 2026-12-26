@@ -1,5 +1,23 @@
 # @joai/warps-mcp
 
+## 12.3.4
+
+### Patch Changes
+
+- Derive accurate `readOnlyHint` and `destructiveHint` tool annotations from HTTP methods and warp action intent, treat collect actions without a destination as writes, and update the MCP SDK dependencies to 2.5.
+
+## 12.3.3
+
+### Patch Changes
+
+- Treat collect actions without a destination as non-read-only writes.
+
+## 12.3.2
+
+### Patch Changes
+
+- Derive accurate `readOnlyHint` and `destructiveHint` tool annotations from HTTP methods and warp action intent.
+
 ## 12.3.1
 
 ### Patch Changes
