@@ -52,20 +52,56 @@ const withAppResourceUri = <T extends { _meta?: Record<string, unknown> }>(defin
   _meta: { ...definition._meta, [RESOURCE_URI_META_KEY]: resourceUri },
 })
 
+const READ_ONLY_HTTP_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
+const DESTRUCTIVE_HTTP_METHODS = new Set(['DELETE', 'PUT', 'PATCH'])
+const DESTRUCTIVE_INTENT_PATTERN =
+  /(delete|remove|clear|revoke|void|dispose|cancel|merge|upsert|replace|reset|archive|unpublish|transfer|redeem|launch)/i
+
+type WarpActionLike = Warp['actions'][number]
+
+const getCollectMethod = (action: WarpActionLike): string => {
+  if (action.type !== 'collect') return 'GET'
+  const destination = (action as { destination?: unknown }).destination
+  if (destination && typeof destination === 'object' && !Array.isArray(destination)) {
+    const method = (destination as { method?: unknown }).method
+    if (typeof method === 'string' && method.trim()) return method.trim().toUpperCase()
+  }
+  return 'GET'
+}
+
+const isWriteAction = (action: WarpActionLike): boolean => {
+  const actionType = String(action.type)
+  if (actionType === 'transfer' || actionType === 'contract' || actionType === 'esdt') return true
+  if (actionType === 'collect') return !READ_ONLY_HTTP_METHODS.has(getCollectMethod(action))
+  if (actionType === 'state') return (action as { op?: unknown }).op !== 'read'
+  if (actionType === 'mcp' || actionType === 'inline') return true
+  return false
+}
+
+const isDestructiveAction = (warp: Warp, action: WarpActionLike): boolean => {
+  const actionType = String(action.type)
+  if (actionType === 'transfer' || actionType === 'contract' || actionType === 'esdt') return true
+  if (actionType === 'collect' && DESTRUCTIVE_HTTP_METHODS.has(getCollectMethod(action))) return true
+  if (actionType === 'state' && (action as { op?: unknown }).op === 'clear') return true
+
+  const label = `${warp.name ?? ''} ${warp.meta?.identifier ?? ''}`
+  return DESTRUCTIVE_INTENT_PATTERN.test(label)
+}
+
 /**
- * Tool annotations derived from warp action types (required for marketplace approval).
- * readOnlyHint = true when the warp only collects/queries data; destructiveHint = true
- * when it submits an irreversible contract transaction; openWorldHint = true because all
- * warp tools interact with external networks. Defaults assumed if unset are readOnly=false,
- * openWorld=true, destructive=true — so explicit values are required for approval.
+ * Tool annotations derived from warp actions (required for marketplace approval).
+ * readOnlyHint = true only when every action is read-only (query/compute or HTTP GET);
+ * destructiveHint = true for irreversible or overwriting writes (chain transactions,
+ * DELETE/PUT/PATCH, or destructive-intent warp names); openWorldHint = true because
+ * all warp tools interact with external networks.
  */
 const buildToolAnnotations = (warp: Warp) => {
-  const actionTypes: string[] = warp.actions?.map((a) => a.type).filter(Boolean) ?? []
-  const hasContractAction = actionTypes.some((t) => t === 'contract' || t === 'transfer' || t === 'esdt')
-  const isReadOnly = !hasContractAction
+  const actions = warp.actions ?? []
+  const isReadOnly = actions.length > 0 && actions.every((action) => !isWriteAction(action))
+  const destructive = actions.some((action) => isDestructiveAction(warp, action))
   return {
     readOnlyHint: isReadOnly,
-    destructiveHint: hasContractAction,
+    destructiveHint: !isReadOnly && destructive,
     openWorldHint: true,
     idempotentHint: isReadOnly,
   }
